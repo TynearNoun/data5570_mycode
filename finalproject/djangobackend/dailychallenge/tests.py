@@ -138,6 +138,52 @@ class DailyChallengeApiTests(APITestCase):
         self.assertEqual(self.client.get("/api/groups/").data, [])
         self.assertFalse(FriendGroup.objects.filter(pk=group_id).exists())
 
+    def test_daily_challenge_comes_from_the_challenges_list(self):
+        from dailychallenge.services import prompt_for
+
+        owner = self.register("mara", "Mara Chen")
+        self.auth(owner["token"])
+        created = self.client.post("/api/groups/", {"name": "Weeknight Crew"}, format="json")
+        group_id = created.data["id"]
+        today = timezone.localdate()
+        Challenge.objects.create(
+            group_id=group_id,
+            title="Not from the list",
+            prompt="This should be replaced.",
+            kind=Challenge.Kind.DAILY,
+            proof=Challenge.Proof.TEXT,
+            challenge_date=today - timedelta(days=1),
+        )
+        Challenge.objects.create(
+            group_id=group_id,
+            title="Also not from the list",
+            prompt="Today should be replaced too.",
+            kind=Challenge.Kind.DAILY,
+            proof=Challenge.Proof.TEXT,
+            challenge_date=today,
+        )
+        custom = Challenge.objects.create(
+            group_id=group_id,
+            title="Bring a snack",
+            prompt="Show up with something you would share.",
+            kind=Challenge.Kind.CUSTOM,
+            proof=Challenge.Proof.ANY,
+            challenge_date=today,
+        )
+
+        daily = self.client.post("/api/challenges/daily/", {"group": group_id}, format="json")
+        self.assertEqual(daily.status_code, 200)
+        title, prompt, proof = prompt_for(group_id, today)
+        self.assertEqual(daily.data["title"], title)
+        self.assertEqual(daily.data["prompt"], prompt)
+        self.assertEqual(daily.data["proof"], proof)
+
+        earlier_title, earlier_prompt, earlier_proof = prompt_for(group_id, today - timedelta(days=1))
+        earlier = Challenge.objects.get(group_id=group_id, kind=Challenge.Kind.DAILY, challenge_date=today - timedelta(days=1))
+        self.assertEqual((earlier.title, earlier.prompt, earlier.proof), (earlier_title, earlier_prompt, earlier_proof))
+        custom.refresh_from_db()
+        self.assertEqual(custom.title, "Bring a snack")
+
     def test_groups_challenges_proof_points_and_chat(self):
         mara = self.register("mara", "Mara Chen")
         ellis = self.register("ellis", "Ellis Okonkwo")

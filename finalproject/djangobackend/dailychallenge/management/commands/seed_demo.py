@@ -5,7 +5,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from dailychallenge.models import Challenge, FriendGroup, Membership, Message, Profile, Reaction, Submission
-from dailychallenge.services import award_challenge, award_reaction, award_submission
+from dailychallenge.services import assign_list_prompt, award_challenge, award_reaction, award_submission
 
 PASSWORD = "Rally-demo-19"
 
@@ -33,51 +33,17 @@ class Command(BaseCommand):
 
         today = timezone.localdate()
         past = [
-            (
-                4,
-                "Same sky",
-                "Photograph the sky from where you are.",
-                "photo",
-                "Flat gray, but the cottonwoods showed up.",
-                "Pink at the edges. I stayed out for it.",
-            ),
-            (
-                3,
-                "Ten-minute tidy",
-                "Put one surface back in order and say what left the pile.",
-                "text",
-                "The mail pile is down to one envelope.",
-                "Cleared the desk. Found two guitar picks.",
-            ),
-            (
-                2,
-                "Color hunt",
-                "Find something orange without buying it.",
-                "any",
-                "The mug by the sink. It has been orange for years.",
-                "Traffic cone outside the studio. I did not take it home.",
-            ),
-            (
-                1,
-                "One good song",
-                "Send a song and one sentence on why it fits the hour.",
-                "text",
-                "A slow one for washing dishes. The kitchen felt smaller.",
-                "Played it on the walk home. The chorus hit at the corner.",
-            ),
+            (4, "Flat gray, but the cottonwoods showed up.", "Pink at the edges. I stayed out for it."),
+            (3, "The mail pile is down to one envelope.", "Cleared the desk. Found two guitar picks."),
+            (2, "The mug by the sink. It has been orange for years.", "Traffic cone outside the studio. I did not take it home."),
+            (1, "A slow one for washing dishes. The kitchen felt smaller.", "Played it on the walk home. The chorus hit at the corner."),
         ]
-        for offset, title, prompt, proof, mara_body, ellis_body in past:
-            challenge = self._daily(group, today - timedelta(days=offset), title, prompt, proof)
+        for offset, mara_body, ellis_body in past:
+            challenge = self._daily(group, today - timedelta(days=offset))
             self._proof(challenge, mara, mara_body)
             self._proof(challenge, ellis, ellis_body)
 
-        today_challenge = self._daily(
-            group,
-            today,
-            "Two-song walk",
-            "Step outside and walk until two songs finish. Tell the group where the second song ended.",
-            "text",
-        )
+        today_challenge = self._daily(group, today)
         ellis_today = self._proof(today_challenge, ellis, "The second song ended at the creek bridge.")
 
         custom, custom_created = Challenge.objects.get_or_create(
@@ -124,19 +90,19 @@ class Command(BaseCommand):
         Profile.objects.get_or_create(user=user, defaults={"display_name": display_name, "bio": bio})
         return user
 
-    def _daily(self, group, day, title, prompt, proof):
+    def _daily(self, group, day):
         challenge, _created = Challenge.objects.get_or_create(
             group=group,
             kind=Challenge.Kind.DAILY,
             challenge_date=day,
             defaults={
-                "title": title,
-                "prompt": prompt,
-                "proof": proof,
+                "title": "Pending",
+                "prompt": "Pending",
+                "proof": Challenge.Proof.ANY,
                 "created_by": None,
             },
         )
-        return challenge
+        return assign_list_prompt(challenge)
 
     def _proof(self, challenge, user, body):
         submission, created = Submission.objects.get_or_create(

@@ -31,16 +31,32 @@ def prompt_for(group_id, day):
     return PROMPTS[index]
 
 
+def assign_list_prompt(challenge):
+    """Point a daily challenge at the Challenges List entry for its group and date."""
+    if challenge.kind != Challenge.Kind.DAILY or not challenge.challenge_date:
+        return challenge
+    title, prompt, proof = prompt_for(challenge.group_id, challenge.challenge_date)
+    if (challenge.title, challenge.prompt, challenge.proof) != (title, prompt, proof):
+        challenge.title = title
+        challenge.prompt = prompt
+        challenge.proof = proof
+        challenge.save(update_fields=["title", "prompt", "proof"])
+    return challenge
+
+
 def ensure_daily(group):
-    """Return today's daily challenge for a group, creating it once."""
+    """Return today's daily challenge for a group, taken from the Challenges List."""
     today = timezone.localdate()
+    for saved in Challenge.objects.filter(group=group, kind=Challenge.Kind.DAILY).exclude(challenge_date=None):
+        if saved.challenge_date != today:
+            assign_list_prompt(saved)
     existing = Challenge.objects.filter(
         group=group,
         kind=Challenge.Kind.DAILY,
         challenge_date=today,
     ).first()
     if existing:
-        return existing, False
+        return assign_list_prompt(existing), False
 
     title, prompt, proof = prompt_for(group.pk, today)
     try:
