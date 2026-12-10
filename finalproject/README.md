@@ -6,7 +6,7 @@ The problem it takes on is a quiet group chat with nothing to do. The people it 
 
 ## What you can do
 
-- Create an account and sign in. The session is a Django token kept in the app.
+- Create an account and sign in with Supabase. The app keeps the Supabase session and sends its access token to Django.
 - Create a friend group or join one with an invite code. A member can leave. The owner can remove the group. The seeded circle is **Weeknight Crew**, code **WEEKNIGHT**.
 - Open today’s challenge. It comes from the Challenges List, the bank of 62 challenges in the admin. The same group and date always get the same one. A daily challenge that was saved with different wording is updated to that list entry.
 - Send proof. A photo is uploaded with the form. A video is a link. Words are required either way.
@@ -18,16 +18,11 @@ The problem it takes on is a quiet group chat with nothing to do. The people it 
 
 The screens follow the data. With no group, Today asks you to join one. After you send proof, the form is replaced by your card and the board updates.
 
-## Demo accounts
+## Demo circle
 
-Both passwords are `Rally-demo-19`.
+`seed_demo` creates **Weeknight Crew**. Sign in with a Supabase account, then join with the code **WEEKNIGHT**. Ellis Okonkwo has already sent today’s proof, and Mara Chen has left a fire reaction on it. Mara has not sent today’s proof.
 
-| Name | Username | What you’ll see |
-| --- | --- | --- |
-| Mara Chen | mara | Has not sent today’s proof. Ellis has. |
-| Ellis Okonkwo | ellis | Already on a streak, and leading the board. |
-
-Sign in as Mara from the login screen, then send today’s proof. Ellis’s note and Mara’s fire reaction are already there.
+Those two people are Django users in the seed, with the password `Rally-demo-19`. The sign-in screen does not use that password. A Supabase account whose email is `mara@rally.dev` or `ellis@rally.dev` is linked to that seeded user instead of creating a second one.
 
 ## Run it locally
 
@@ -68,7 +63,35 @@ npm run web
 
 `npm run ios` and `npm run android` do not use that forwarder. A phone cannot use `127.0.0.1`, so set `EXPO_PUBLIC_DJANGO_API_URL` to the computer’s address or the EC2 address and start Expo again. Expo reads `EXPO_PUBLIC_` values when the bundle is built.
 
-Copy `djangobackend/.env.example` to `djangobackend/.env` before you put real secrets there. The app runs without that file; the defaults are for local development only.
+Copy `djangobackend/.env.example` to `djangobackend/.env` and `dailychallenge/.env.example` to `dailychallenge/.env` before you put real values there. Do not commit either `.env`. Django still starts without its file. Sign-in does not work until the Supabase values below are set, and Expo only reads `EXPO_PUBLIC_` values when the app starts.
+
+## Supabase authentication
+
+Sign-up and sign-in happen in Supabase. Django does not store the password. After Supabase returns an access token, every API call sends `Authorization: Bearer <token>`. Django checks that token, then creates or reuses a local user so groups, proof, chat, and the board stay in SQLite.
+
+1. In the [Supabase dashboard](https://supabase.com/dashboard), create a project. The database password on that screen is for Supabase Postgres. This app does not use it.
+2. Copy the project URL (`https://YOUR_PROJECT.supabase.co`) and the publishable key (`sb_publishable_...`). A legacy anon key, the long value that starts with `eyJ`, works in the same Expo variable. Leave the secret key and the `service_role` key out of the app.
+3. For a class demo, turn off email confirmation so a new account gets a session immediately: **Authentication → Sign In / Providers → User Signups → Confirm email**. If that switch stays on, sign-up tells the person to confirm the email before signing in.
+4. Put the values in the two env files.
+
+`dailychallenge/.env`:
+
+```
+EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
+```
+
+`djangobackend/.env`:
+
+```
+SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+```
+
+A current Supabase project signs tokens with a public key. Django loads that key from `SUPABASE_URL`. Add `SUPABASE_JWT_SECRET` only when the project still signs with the legacy shared secret (HS256). Restart `npm run web` after either file changes.
+
+The sign-up form sends the username and display name in the Supabase user metadata. The first authenticated request creates a Django user and a `dailychallenge_profile` row, and stores the Supabase user id on that profile. If the email already belongs to a local user, that account is linked instead of duplicated. Signing out clears the Supabase session.
+
+The old Django routes `POST /api/auth/register/`, `POST /api/auth/login/`, and `POST /api/auth/logout/` still accept `Authorization: Token <key>`. The screens do not call them.
 
 ## EC2
 
@@ -96,7 +119,7 @@ SQLite on the instance is the database until you set RDS. Optional proof photos 
 
 ## API
 
-Nouns, not verbs. Token header: `Authorization: Token <key>`.
+Nouns, not verbs. The app sends `Authorization: Bearer <supabase access token>`. The older Django token routes still accept `Authorization: Token <key>`.
 
 | Method | Path | Status | Purpose |
 | --- | --- | --- | --- |
@@ -180,7 +203,7 @@ The printed preview address is the Expo app. The tunnel address changes if `clou
 
 `dailychallenge/state/store.ts` builds the store. Slices:
 
-- `authSlice` — login, register, logout, and profile update thunks.
+- `authSlice` — Supabase sign-in, sign-up, and sign-out, plus the profile update thunk. Sign-in and sign-up then load `GET /api/users/me/`.
 - `groupsSlice` — list, create, join, and the selected group.
 - `challengesSlice` — the list, today’s dare, and custom challenges.
 - `submissionsSlice` — proof and reactions.
@@ -189,14 +212,14 @@ The printed preview address is the Expo app. The tunnel address changes if `clou
 
 Those thunks are the middleware that talks to Django. A listener on the store refetches the leaderboard after proof is sent or a reaction changes, so the board is not a second source of truth the screens have to remember.
 
-The token and the selected group id are stored with AsyncStorage and restored by `state/bootstrap.ts` when the app opens.
+The Supabase session and the selected group id are stored with AsyncStorage. `state/bootstrap.ts` restores the session when the app opens and loads the Django profile.
 
 ## Database
 
 SQLite file: `djangobackend/db.sqlite3`. Tables:
 
 - `auth_user` and `authtoken_token` — Django accounts and API tokens.
-- `dailychallenge_profile` — display name and bio, one row per user.
+- `dailychallenge_profile` — display name, bio, and the Supabase user id, one row per user.
 - `dailychallenge_friendgroup` — name, description, unique invite code.
 - `dailychallenge_membership` — user, group, role. One membership per pair.
 - `dailychallenge_challenge` — daily or custom, proof kind, date. One daily challenge per group per date.
@@ -210,6 +233,8 @@ Points are not a column someone can edit out of band. Deleting a reaction remove
 ## Layout
 
 - `djangobackend/dailychallenge/models.py` — tables.
+- `djangobackend/dailychallenge/authentication.py` — checks the Supabase access token and links it to a Django user.
+- `dailychallenge/services/supabase.ts` — the Supabase client used by sign-in, sign-up, and sign-out.
 - `djangobackend/dailychallenge/views.py` and `urls.py` — the API.
 - `djangobackend/dailychallenge/services.py` — points, streaks, the daily prompt, optional S3.
 - `dailychallenge/app/(auth)` — sign in and sign up.
