@@ -211,4 +211,104 @@ PROMPTS = [
         "Write the first thing you will do tomorrow morning. Make it small enough that you will actually do it.",
         "text",
     ),
+    (
+        "Unpopular opinion",
+        "Share a harmless opinion you feel surprisingly strongly about.",
+        "text",
+    ),
+    (
+        "Recent discovery",
+        "Share something you recently learned that you wish you'd known sooner.",
+        "text",
+    ),
+    (
+        "The five-year-old test",
+        "Explain something you use every day as if you were explaining it to a five-year-old.",
+        "text",
+    ),
+    (
+        "Unexpected favorite",
+        "Name something ordinary that you enjoy way more than most people probably do.",
+        "text",
+    ),
+    (
+        "Memory unlocked",
+        "Describe a random memory that popped into your head today.",
+        "text",
+    ),
+    (
+        "Tiny victory",
+        "Share one small thing you accomplished today that deserves more credit than it gets.",
+        "text",
+    ),
+    (
+        "The recommendation",
+        "Recommend one movie, show, book, game, or activity and explain why someone should try it.",
+        "text",
+    ),
+    (
+        "Alternate timeline",
+        "Describe one small decision you made that could have sent your life in a completely different direction.",
+        "text",
+    ),
+    (
+        "Point of view",
+        "Photograph something from an angle you have never really looked at it from before.",
+        "photo",
+    ),
+    (
+        "Something well-loved",
+        "Photograph an object you own that shows signs of being well-used.",
+        "photo",
+    ),
+    (
+        "Accidental art",
+        "Find something that looks artistic by accident and photograph it.",
+        "photo",
+    ),
+    (
+        "The oldest thing",
+        "Photograph the oldest object you can find in your immediate surroundings.",
+        "photo",
+    ),
+    (
+        "Tiny details",
+        "Take a close-up photo of something ordinary that most people wouldn't notice.",
+        "photo",
+    ),
+    (
+        "Out of place",
+        "Photograph something that looks like it doesn't belong where it is.",
+        "photo",
+    ),
+    (
+        "Dramatic entrance",
+        "Record yourself entering a room like you're the main character in a movie. Keep it under fifteen seconds.",
+        "video",
+    ),
+    (
+        "Object commercial",
+        "Make a ten-second commercial convincing everyone that an ordinary object you own is amazing.",
+        "video",
+    ),
+    (
+        "Sound effect artist",
+        "Recreate the sound of something around you using only your voice.",
+        "video",
+    ),
+    (
+        "Rock, paper, scissors",
+        "Challenge someone to a best-of-three match and report who won.",
+        "any",
+    ),
+    (
+        "Use the other hand",
+        "Do one ordinary task using your non-dominant hand and describe how it went.",
+        "any",
+    ),
+    (
+        "Random fact check",
+        "Look up a random fact about something you can see right now and share what you learned.",
+        "any",
+    ),
 ]

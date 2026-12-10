@@ -4,3 +4,5 @@ django-cors-headers==4.9.0
 python-dotenv==1.2.4
 Pillow==11.3.0
 boto3==1.44.5
+PyJWT==2.15.1
+cryptography==51.0.1

@@ -13,42 +13,38 @@ export default function LoginScreen() {
   const dispatch = useAppDispatch();
   const saving = useAppSelector((state) => state.auth.saving);
   const error = useAppSelector((state) => state.auth.error);
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const wide = width >= 880;
 
-  function submit(nextUser = username, nextPassword = password) {
-    if (!nextUser.trim() || !nextPassword) return;
-    void dispatch(login({ username: nextUser.trim(), password: nextPassword }));
+  function submit(nextEmail = email, nextPassword = password) {
+    if (!nextEmail.trim() || !nextPassword) return;
+    void dispatch(login({ email: nextEmail.trim(), password: nextPassword }));
   }
 
   const form = (
     <View style={{ width: "100%", maxWidth: 440, alignSelf: "center", gap: 14 }}>
       <Text style={{ fontFamily: font.display, fontSize: wide ? 36 : 32, color: theme.ink }}>Sign in</Text>
       <Text style={{ fontFamily: font.body, color: theme.muted, fontSize: 16, lineHeight: 22 }}>
-        Use the seeded circle, or an account you already made.
+        Sign in with the email and password on your Supabase account.
       </Text>
       {error ? <Banner message={error} /> : null}
-      <Field label="Username or email" value={username} onChangeText={setUsername} autoCapitalize="none" />
+      <Field
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        keyboardType="email-address"
+      />
       <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry />
       <Button label="Sign in" onPress={() => submit()} loading={saving} />
       <Card tone="gold">
         <Text style={{ fontFamily: font.semibold, color: theme.ink }}>Weeknight Crew is already on the server.</Text>
         <Text style={{ fontFamily: font.body, color: theme.ink, lineHeight: 21 }}>
-          Mara has not sent today’s proof. Ellis has.
+          After you sign in, join it with the code WEEKNIGHT. Mara has not sent today’s proof. Ellis has.
         </Text>
-        <Text style={{ fontFamily: font.semibold, color: theme.ink }}>Password Rally-demo-19</Text>
-        <Button
-          label="Sign in as Mara"
-          tone="pine"
-          onPress={() => {
-            setUsername("mara");
-            setPassword("Rally-demo-19");
-            submit("mara", "Rally-demo-19");
-          }}
-        />
       </Card>
       <Link href="/signup" style={{ fontFamily: font.semibold, color: theme.clay, fontSize: 15 }}>
         Create an account

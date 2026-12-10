@@ -53,7 +53,7 @@ export default function SignupScreen() {
         <Text style={{ fontFamily: font.semibold, color: theme.clay, letterSpacing: 1.2 }}>DAILY CHALLENGE</Text>
         <Text style={{ fontFamily: font.display, fontSize: 40, color: theme.ink }}>Make an account</Text>
         <Text style={{ fontFamily: font.body, color: theme.muted, fontSize: 16 }}>
-          You’ll start with no circle. Create one, or join Weeknight Crew with the code WEEKNIGHT.
+          This creates a Supabase account. You’ll start with no circle. Create one, or join Weeknight Crew with the code WEEKNIGHT.
         </Text>
         {localError ? <Banner message={localError} /> : null}
         {error ? <Banner message={error} /> : null}

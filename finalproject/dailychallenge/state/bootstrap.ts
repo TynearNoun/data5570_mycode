@@ -1,24 +1,32 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-import { request } from "@/services/api";
-import { loadGroupId, loadToken, saveToken } from "@/services/storage";
+import { ApiError, request } from "@/services/api";
+import { loadGroupId } from "@/services/storage";
+import { currentAccessToken, getSupabase, supabaseConfigured } from "@/services/supabase";
 import type { SessionUser } from "@/services/types";
 
 import { sessionReady } from "./slices/authSlice";
 import { selectGroup } from "./slices/groupsSlice";
 
 export const bootstrap = createAsyncThunk("session/bootstrap", async (_, { dispatch }) => {
-  const [token, groupId] = await Promise.all([loadToken(), loadGroupId()]);
+  const groupId = await loadGroupId();
   if (groupId) dispatch(selectGroup(groupId));
-  if (!token) {
+  if (!supabaseConfigured()) {
     dispatch(sessionReady(null));
     return;
   }
   try {
+    const token = await currentAccessToken();
+    if (!token) {
+      dispatch(sessionReady(null));
+      return;
+    }
     const user = await request<SessionUser>("/users/me/", { token });
     dispatch(sessionReady({ token, user }));
-  } catch {
-    await saveToken(null);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      await getSupabase().auth.signOut();
+    }
     dispatch(sessionReady(null));
   }
 });

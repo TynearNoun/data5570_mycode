@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 
+import { currentAccessToken } from "@/services/supabase";
 import type { PhotoPick } from "@/services/types";
 
 const configured = process.env.EXPO_PUBLIC_DJANGO_API_URL?.replace(/\/$/, "") ?? "";
@@ -77,7 +78,14 @@ export async function request<T>(
   } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (options.token) headers.Authorization = `Token ${options.token}`;
+  let token = options.token ?? null;
+  if (token && token.split(".").length === 3) {
+    const fresh = await currentAccessToken();
+    if (fresh) token = fresh;
+  }
+  if (token) {
+    headers.Authorization = token.split(".").length === 3 ? `Bearer ${token}` : `Token ${token}`;
+  }
 
   let body: BodyInit | undefined;
   if (options.form) {

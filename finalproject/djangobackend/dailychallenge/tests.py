@@ -1,7 +1,10 @@
 import io
+import time
 from datetime import timedelta
 
+import jwt
 from django.contrib.auth.models import User
+from django.test import override_settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from PIL import Image
@@ -407,3 +410,57 @@ class TokenCleanupTests(APITestCase):
         )
         self.assertEqual(first.data["token"], second.data["token"])
         self.assertEqual(Token.objects.filter(user__username="rio").count(), 1)
+
+
+SUPABASE_TEST_SECRET = "test-supabase-secret-for-daily-challenge"
+
+
+@override_settings(SUPABASE_JWT_SECRET=SUPABASE_TEST_SECRET, SUPABASE_URL="")
+class SupabaseAuthTests(APITestCase):
+    def access_token(self, **claims):
+        payload = {
+            "sub": "11111111-1111-1111-1111-111111111111",
+            "email": "ada@rally.dev",
+            "role": "authenticated",
+            "aud": "authenticated",
+            "exp": int(time.time()) + 3600,
+            "user_metadata": {"username": "ada", "display_name": "Ada Lovelace"},
+        }
+        payload.update(claims)
+        return jwt.encode(payload, SUPABASE_TEST_SECRET, algorithm="HS256")
+
+    def test_bearer_token_creates_and_reuses_the_django_user(self):
+        token = self.access_token()
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+        first = self.client.get("/api/users/me/")
+        self.assertEqual(first.status_code, 200, first.data)
+        self.assertEqual(first.data["email"], "ada@rally.dev")
+        self.assertEqual(first.data["display_name"], "Ada Lovelace")
+        self.assertEqual(first.data["username"], "ada")
+
+        second = self.client.get("/api/users/me/")
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(second.data["id"], first.data["id"])
+        self.assertEqual(User.objects.filter(email="ada@rally.dev").count(), 1)
+
+    def test_bad_bearer_token_is_rejected(self):
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer not-a-real-token")
+        response = self.client.get("/api/users/me/")
+        self.assertEqual(response.status_code, 401)
+
+    def test_existing_email_is_linked(self):
+        user = User.objects.create_user("mara", "mara@rally.dev", "Rally-demo-19")
+        from dailychallenge.models import Profile
+
+        Profile.objects.create(user=user, display_name="Mara Chen")
+        token = self.access_token(
+            sub="22222222-2222-2222-2222-222222222222",
+            email="mara@rally.dev",
+            user_metadata={"display_name": "Mara Chen", "username": "mara"},
+        )
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+        response = self.client.get("/api/users/me/")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["username"], "mara")
+        user.profile.refresh_from_db()
+        self.assertEqual(user.profile.supabase_id, "22222222-2222-2222-2222-222222222222")

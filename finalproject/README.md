@@ -8,7 +8,7 @@ The problem it takes on is a quiet group chat with nothing to do. The people it 
 
 - Create an account and sign in. The session is a Django token kept in the app.
 - Create a friend group or join one with an invite code. A member can leave. The owner can remove the group. The seeded circle is **Weeknight Crew**, code **WEEKNIGHT**.
-- Open today’s challenge. It comes from the Challenges List, the bank of 42 challenges in the admin. The same group and date always get the same one. A daily challenge that was saved with different wording is updated to that list entry.
+- Open today’s challenge. It comes from the Challenges List, the bank of 62 challenges in the admin. The same group and date always get the same one. A daily challenge that was saved with different wording is updated to that list entry.
 - Send proof. A photo is uploaded with the form. A video is a link. Words are required either way.
 - React to someone else’s proof. Your own proof cannot be cheered by you.
 - Write a custom challenge for the group.

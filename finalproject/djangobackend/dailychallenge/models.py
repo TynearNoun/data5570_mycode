@@ -11,6 +11,7 @@ class Profile(models.Model):
     )
     display_name = models.CharField(max_length=80)
     bio = models.CharField(max_length=280, blank=True)
+    supabase_id = models.CharField(max_length=36, unique=True, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

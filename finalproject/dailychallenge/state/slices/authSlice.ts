@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 import { errorText, request } from "@/services/api";
-import { saveToken } from "@/services/storage";
+import { getSupabase, supabaseConfigured } from "@/services/supabase";
 import type { AuthResponse, SessionUser } from "@/services/types";
 
 export type AuthState = {
@@ -21,7 +21,7 @@ const initialState: AuthState = {
 };
 
 type Credentials = {
-  username: string;
+  email: string;
   password: string;
 };
 
@@ -34,12 +34,16 @@ export const login = createAsyncThunk<AuthResponse, Credentials, { rejectValue: 
   "auth/login",
   async (credentials, { rejectWithValue }) => {
     try {
-      const result = await request<AuthResponse>("/auth/login/", {
-        method: "POST",
-        body: credentials,
+      const supabase = getSupabase();
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: credentials.email.trim(),
+        password: credentials.password,
       });
-      await saveToken(result.token);
-      return result;
+      if (error) return rejectWithValue(error.message);
+      const token = data.session?.access_token;
+      if (!token) return rejectWithValue("Supabase did not return a session. Confirm the email, then sign in.");
+      const user = await request<SessionUser>("/users/me/", { token });
+      return { token, user };
     } catch (error) {
       return rejectWithValue(errorText(error, "Could not sign in."));
     }
@@ -50,12 +54,24 @@ export const register = createAsyncThunk<AuthResponse, Registration, { rejectVal
   "auth/register",
   async (draft, { rejectWithValue }) => {
     try {
-      const result = await request<AuthResponse>("/auth/register/", {
-        method: "POST",
-        body: draft,
+      const supabase = getSupabase();
+      const { data, error } = await supabase.auth.signUp({
+        email: draft.email.trim(),
+        password: draft.password,
+        options: {
+          data: {
+            username: draft.username.trim(),
+            display_name: draft.display_name.trim(),
+          },
+        },
       });
-      await saveToken(result.token);
-      return result;
+      if (error) return rejectWithValue(error.message);
+      const token = data.session?.access_token;
+      if (!token) {
+        return rejectWithValue("Check your email to confirm the account, then sign in.");
+      }
+      const user = await request<SessionUser>("/users/me/", { token });
+      return { token, user };
     } catch (error) {
       return rejectWithValue(errorText(error, "Could not create that account."));
     }
@@ -64,16 +80,9 @@ export const register = createAsyncThunk<AuthResponse, Registration, { rejectVal
 
 export const logout = createAsyncThunk<void, void, { rejectValue: string; state: { auth: AuthState } }>(
   "auth/logout",
-  async (_, { getState }) => {
-    const token = getState().auth.token;
-    try {
-      if (token) {
-        await request<void>("/auth/logout/", { method: "POST", token });
-      }
-    } catch {
-      // The local session still ends if the server is unreachable.
-    }
-    await saveToken(null);
+  async () => {
+    if (!supabaseConfigured()) return;
+    await getSupabase().auth.signOut();
   },
 );
 

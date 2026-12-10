@@ -131,6 +131,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
+        "dailychallenge.authentication.SupabaseJWTAuthentication",
         "rest_framework.authentication.TokenAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
@@ -145,3 +146,8 @@ REST_FRAMEWORK = {
 
 # Public IPv4 of the EC2 instance that hosts this API for the class demo.
 EC2_PUBLIC_IPV4 = "13.56.184.13"
+
+# Supabase Auth. The URL is used to fetch signing keys. The JWT secret is
+# only needed for older projects that still sign tokens with HS256.
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_JWT_SECRET = os.environ.get("SUPABASE_JWT_SECRET", "").strip()
