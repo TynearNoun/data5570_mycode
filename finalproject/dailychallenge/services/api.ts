@@ -46,9 +46,9 @@ function networkMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
   if (message === "Failed to fetch" || message.includes("Network request failed")) {
     if (API_BASE.startsWith("/")) {
-      return "Daily Challenge could not reach the API through this site. From finalproject/dailychallenge, run npm run web so Django starts with the app.";
+      return "Daily Dare could not reach the API through this site. From finalproject/dailychallenge, run npm run web so Django starts with the app.";
     }
-    return `Daily Challenge could not reach the API at ${API_HOST_LABEL}. Open TCP 8000 on that host.`;
+    return `Daily Dare could not reach the API at ${API_HOST_LABEL}. Open TCP 8000 on that host.`;
   }
   return message || "The request failed.";
 }

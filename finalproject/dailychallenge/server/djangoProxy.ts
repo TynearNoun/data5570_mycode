@@ -36,7 +36,7 @@ export async function proxyDjango(request: Request): Promise<Response> {
     });
   } catch {
     return Response.json(
-      { detail: "Daily Challenge could not reach the API at 13.56.184.13:8000." },
+      { detail: "Daily Dare could not reach the API at 13.56.184.13:8000." },
       { status: 502 },
     );
   }

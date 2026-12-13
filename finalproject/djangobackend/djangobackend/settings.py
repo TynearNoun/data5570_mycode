@@ -1,4 +1,4 @@
-"""Django settings for the Daily Challenge API."""
+"""Django settings for the Daily Dare API."""
 
 import os
 from pathlib import Path

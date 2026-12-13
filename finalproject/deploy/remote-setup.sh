@@ -62,7 +62,7 @@ python manage.py seed_demo
 "${APP_HOME}/.venv/bin/python" - <<PY
 from pathlib import Path
 Path("/tmp/rally-api.service").write_text("""[Unit]
-Description=Daily Challenge API
+Description=Daily Dare API
 After=network.target
 
 [Service]
@@ -83,4 +83,4 @@ sudo systemctl daemon-reload
 sudo systemctl enable rally-api
 sudo systemctl restart rally-api
 sudo systemctl --no-pager --full status rally-api
-echo "Daily Challenge API should be listening on port 8000."
+echo "Daily Dare API should be listening on port 8000."

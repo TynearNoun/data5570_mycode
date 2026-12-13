@@ -96,7 +96,7 @@ def _get_app_list(request, app_label=None):
     if app_label in (None, "rally"):
         app_list.append(
             {
-                "name": "Daily Challenge",
+                "name": "Daily Dare",
                 "app_label": "rally",
                 "app_url": reverse("admin:app_list", kwargs={"app_label": "rally"}),
                 "has_module_perms": True,

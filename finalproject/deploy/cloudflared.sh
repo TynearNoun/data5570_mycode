@@ -38,7 +38,7 @@ fi
 if [ "${1:-}" = "--service" ]; then
   sudo tee /etc/systemd/system/cloudflared-quick.service >/dev/null <<EOF
 [Unit]
-Description=HTTPS tunnel to the Daily Challenge API
+Description=HTTPS tunnel to the Daily Dare API
 After=network-online.target rally-api.service
 Wants=network-online.target
 
