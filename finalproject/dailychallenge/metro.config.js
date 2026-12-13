@@ -39,7 +39,7 @@ function proxyToDjango(req, res) {
   proxyReq.on("error", () => {
     if (res.headersSent) return;
     res.writeHead(502, { "content-type": "application/json" });
-    res.end(JSON.stringify({ detail: "The Daily Challenge API is not running on 127.0.0.1:8042." }));
+    res.end(JSON.stringify({ detail: "The Daily Dare API is not running on 127.0.0.1:8042." }));
   });
   req.pipe(proxyReq);
 }

@@ -96,7 +96,7 @@ export default function TodayScreen() {
         <View style={{ flexDirection: wide ? "row" : "column", gap: 16, width: "100%" }}>
           <View style={wide ? { flex: 1.15, minWidth: 0, gap: 16 } : { width: "100%", gap: 16 }}>
             <Card tone="pine">
-              <Kicker>DAILY CHALLENGE</Kicker>
+              <Kicker>DAILY DARE</Kicker>
               <Text style={{ fontFamily: font.body, color: theme.muted }}>
                 {formatChallengeDate(daily.challenge_date)} · {proofLabel(daily.proof)}
               </Text>

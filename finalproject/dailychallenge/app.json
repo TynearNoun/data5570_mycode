@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Daily Challenge",
+    "name": "Daily Dare",
     "slug": "dailychallenge",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -37,7 +37,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Daily Challenge uses a photo you choose as proof for a challenge."
+          "photosPermission": "Daily Dare uses a photo you choose as proof for a challenge."
         }
       ],
       [

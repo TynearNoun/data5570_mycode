@@ -1,6 +1,6 @@
-# Daily Challenge
+# Daily Dare
 
-Daily Challenge is an app for a circle of friends. Each group gets one dare a day. Members send proof (words, a photo, or a video link), react to each other, talk in the group chat, and climb a board of points and streaks. The Expo project is `dailychallenge`.
+Daily Dare is an app for a circle of friends. Each group gets one dare a day. Members send proof (words, a photo, or a video link), react to each other, talk in the group chat, and climb a board of points and streaks. The Expo project is `dailychallenge`.
 
 The problem it takes on is a quiet group chat with nothing to do. The people it is for are friends who want a small shared plan that resets every day.
 

@@ -68,7 +68,7 @@ export default function LoginScreen() {
             gap: 20,
           }}
         >
-          <Text style={{ fontFamily: font.semibold, color: theme.mist, letterSpacing: 1.2 }}>DAILY CHALLENGE</Text>
+          <Text style={{ fontFamily: font.semibold, color: theme.mist, letterSpacing: 1.2 }}>DAILY DARE</Text>
           <View style={{ gap: 12, maxWidth: 460 }}>
             <Text style={{ fontFamily: font.display, fontSize: 58, color: theme.cream, lineHeight: 62 }}>
               A small challenge, every day.
@@ -106,7 +106,7 @@ export default function LoginScreen() {
         }}
       >
         <Text style={{ fontFamily: font.semibold, color: theme.mist, letterSpacing: 1.2, fontSize: 12 }}>
-          DAILY CHALLENGE
+          DAILY DARE
         </Text>
         <Text style={{ fontFamily: font.display, fontSize: 32, color: theme.cream, lineHeight: 36 }}>
           A small challenge, every day.
