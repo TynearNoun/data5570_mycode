@@ -16,7 +16,7 @@ SECRET_KEY = os.environ.get(
 DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() == "true"
 
 # The admin "View site" button opens the hosted Expo app.
-SITE_URL = os.environ.get("SITE_URL", "https://dailychallenge.expo.app/")
+SITE_URL = os.environ.get("SITE_URL", "https://dailydare.expo.app/")
 
 # 13.56.184.13 is the class EC2 instance. "*" keeps Expo web, a phone,
 # and the browsable API working before the final origin is fixed.
@@ -42,6 +42,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:19006",
     "http://13.56.184.13:8000",
     "http://13.56.184.13:8042",
+    "https://dailydare.expo.app",
 ]
 
 INSTALLED_APPS = [
