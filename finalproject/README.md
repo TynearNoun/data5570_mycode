@@ -132,7 +132,7 @@ The pieces the class asks for are already wired together.
 - **Redux.** `dailychallenge/state/store.ts` holds one store for every screen. Thunks load data with GET and send it with POST. `fetchGroups` is `GET /api/groups/`. `login` and `createGroup` are POST. A listener refetches the board after proof or a reaction, so the pages share one copy of the data.
 - **Django REST.** `djangobackend/dailychallenge/urls.py` is the API. Accounts, groups, challenges, proof, reactions, chat, and the board each have an endpoint.
 - **Database.** SQLite is `djangobackend/db.sqlite3` on the EC2 instance. Set `DB_ENGINE` to Postgres when you move the same models to RDS.
-- **Live hosts.** The Django REST API is `http://13.56.184.13:8000/api/health/`. The Expo app is `https://dailychallenge--jsh3tlzc4n.expo.app`. The browser calls `/api` on that site, and the site forwards the call to the Django API. A phone calls the Django API directly. `npm run web` on your own computer still uses the local Django server.
+- **Live hosts.** The Django REST API is `http://13.56.184.13:8000/api/health/`. The Expo app is `https://dailydare.expo.app`. The browser calls `/api` on that site, and the site forwards the call to the Django API. A phone calls the Django API directly. `npm run web` on your own computer still uses the local Django server.
 
 The existing Expo project `dailychallenge` is already linked. Its id, `5d85316c-87b1-4d6e-9ded-649ce535e8d4`, is in `dailychallenge/app.json`. Skip `eas init`.
 
@@ -144,7 +144,7 @@ eas login
 npm run eas-deploy
 ```
 
-`npm run eas-deploy` exports the site and runs `eas deploy`. That publishes a preview and prints a new address like `https://dailychallenge--jsh3tlzc4n.expo.app`. `eas deploy` by itself fails when `dist/` is missing. The hosted page is a single web page, so the browser has to call Django through the HTTPS tunnel. `npm run eas-deploy` points the export at `https://mailed-silent-soonest-stands.trycloudflare.com/api` unless `EXPO_PUBLIC_DJANGO_API_URL` is already set. That address works only while the tunnel window stays open. `npm run eas-build` builds the iOS and Android apps, and those call `http://13.56.184.13:8000/api/` directly. The API is plain HTTP, so the iOS and Android settings allow that host.
+`npm run eas-deploy` exports the site and runs `eas deploy`. That publishes a preview and prints a new address like `https://dailydare--jsh3tlzc4n.expo.app`. The production address is `https://dailydare.expo.app`, published with `eas deploy --prod`. `eas deploy` by itself fails when `dist/` is missing. The hosted page is a single web page, so the browser has to call Django through the HTTPS tunnel. `npm run eas-deploy` points the export at `https://mailed-silent-soonest-stands.trycloudflare.com/api` unless `EXPO_PUBLIC_DJANGO_API_URL` is already set. That address works only while the tunnel window stays open. `npm run eas-build` builds the iOS and Android apps, and those call `http://13.56.184.13:8000/api/` directly. The API is plain HTTP, so the iOS and Android settings allow that host.
 
 ## HTTPS tunnel
 
