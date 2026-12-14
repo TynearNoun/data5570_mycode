@@ -89,9 +89,9 @@ def membership_for(user, group_id):
 
 def proof_is_complete(challenge, body, photo, video_url):
     if challenge.proof == Challenge.Proof.PHOTO and not photo:
-        return "This challenge asks for a photo."
+        return "This dare asks for a photo."
     if challenge.proof == Challenge.Proof.VIDEO and not video_url:
-        return "This challenge asks for a video link."
+        return "This dare asks for a video link."
     if not body.strip():
         return "Write a few words with your proof."
     return ""
@@ -294,7 +294,7 @@ class ChallengeDetailView(APIView):
     def get(self, request, challenge_id):
         challenge = challenge_queryset().filter(pk=challenge_id).first()
         if not challenge:
-            return Response({"detail": "No challenge with that id."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "No dare with that id."}, status=status.HTTP_404_NOT_FOUND)
         _found, error = membership_for(request.user, challenge.group_id)
         if error:
             return error
@@ -334,7 +334,7 @@ class SubmissionListCreateView(APIView):
             submissions = submission_queryset().filter(challenge__group=group)
         else:
             return Response(
-                {"detail": "Pass a challenge id or a group id."},
+                {"detail": "Pass a dare id or a group id."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response(SubmissionSerializer(submissions, many=True, context={"request": request}).data)
@@ -344,13 +344,13 @@ class SubmissionListCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         challenge = challenge_queryset().filter(pk=serializer.validated_data["challenge"]).first()
         if not challenge:
-            return Response({"detail": "No challenge with that id."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "No dare with that id."}, status=status.HTTP_404_NOT_FOUND)
         _found, error = membership_for(request.user, challenge.group_id)
         if error:
             return error
         if Submission.objects.filter(challenge=challenge, user=request.user).exists():
             return Response(
-                {"detail": "You already turned in proof for this challenge."},
+                {"detail": "You already turned in proof for this dare."},
                 status=status.HTTP_409_CONFLICT,
             )
 

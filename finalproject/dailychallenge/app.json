@@ -37,7 +37,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Daily Dare uses a photo you choose as proof for a challenge."
+          "photosPermission": "Daily Dare uses a photo you choose as proof for a dare."
         }
       ],
       [

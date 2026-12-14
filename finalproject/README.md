@@ -8,12 +8,12 @@ The problem it takes on is a quiet group chat with nothing to do. The people it 
 
 - Create an account and sign in. The session is a Django token kept in the app.
 - Create a friend group or join one with an invite code. A member can leave. The owner can remove the group. The seeded circle is **Weeknight Crew**, code **WEEKNIGHT**.
-- Open today’s challenge. It comes from the Challenges List, the bank of 42 challenges in the admin. The same group and date always get the same one. A daily challenge that was saved with different wording is updated to that list entry.
+- Open today’s dare. It comes from the Dares List, the bank of 42 dares in the admin. The same group and date always get the same one. A daily dare that was saved with different wording is updated to that list entry.
 - Send proof. A photo is uploaded with the form. A video is a link. Words are required either way.
 - React to someone else’s proof. Your own proof cannot be cheered by you.
-- Write a custom challenge for the group.
+- Write a custom dare for the group.
 - Read the group chat and send a message.
-- Read the leaderboard. Proof is 10 points, a reaction on your proof is 2, and a custom challenge you write is 3. Streaks count consecutive daily challenges, on a Denver day.
+- Read the leaderboard. Proof is 10 points, a reaction on your proof is 2, and a custom dare you write is 3. Streaks count consecutive daily dares, on a Denver day.
 - Change the name and bio on the account screen.
 
 The screens follow the data. With no group, Today asks you to join one. After you send proof, the form is replaced by your card and the board updates.
@@ -182,7 +182,7 @@ The printed preview address is the Expo app. The tunnel address changes if `clou
 
 - `authSlice` — login, register, logout, and profile update thunks.
 - `groupsSlice` — list, create, join, and the selected group.
-- `challengesSlice` — the list, today’s dare, and custom challenges.
+- `challengesSlice` — the list, today’s dare, and custom dares.
 - `submissionsSlice` — proof and reactions.
 - `messagesSlice` — the chat.
 - `leaderboardSlice` — the board.
