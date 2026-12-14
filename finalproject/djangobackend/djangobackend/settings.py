@@ -150,5 +150,5 @@ EC2_PUBLIC_IPV4 = "13.56.184.13"
 
 # Supabase Auth. The URL is used to fetch signing keys. The JWT secret is
 # only needed for older projects that still sign tokens with HS256.
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://gtxttvewfakfgjwicnco.supabase.co").strip().rstrip("/")
 SUPABASE_JWT_SECRET = os.environ.get("SUPABASE_JWT_SECRET", "").strip()

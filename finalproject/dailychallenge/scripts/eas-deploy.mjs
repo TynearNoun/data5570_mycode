@@ -8,9 +8,15 @@ const expoCli = path.join(appRoot, "node_modules/expo/bin/cli");
 
 const env = {
   ...process.env,
+  EXPO_PUBLIC_SUPABASE_URL:
+    process.env.EXPO_PUBLIC_SUPABASE_URL ||
+    "https://gtxttvewfakfgjwicnco.supabase.co",
+  EXPO_PUBLIC_SUPABASE_ANON_KEY:
+    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ||
+    "sb_publishable_CaVXGFWQd8Rb3f8SkM7LDw_jE4wsrQN",
   EXPO_PUBLIC_DJANGO_API_URL:
     process.env.EXPO_PUBLIC_DJANGO_API_URL ||
-    "https://mailed-silent-soonest-stands.trycloudflare.com/api",
+    "http://13.56.184.13:8000/api",
 };
 
 function run(command, args, options = {}) {

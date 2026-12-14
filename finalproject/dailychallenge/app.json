@@ -55,7 +55,9 @@
     "extra": {
       "eas": {
         "projectId": "5d85316c-87b1-4d6e-9ded-649ce535e8d4"
-      }
+      },
+      "supabaseUrl": "https://gtxttvewfakfgjwicnco.supabase.co",
+      "supabaseAnonKey": "sb_publishable_CaVXGFWQd8Rb3f8SkM7LDw_jE4wsrQN"
     }
   }
 }
