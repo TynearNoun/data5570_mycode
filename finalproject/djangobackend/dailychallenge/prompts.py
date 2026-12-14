@@ -27,7 +27,7 @@ PROMPTS = [
         "text",
     ),
     (
-        "Voice note challenge",
+        "Voice note dare",
         "Record a video under fifteen seconds of the noise outside your door right now.",
         "video",
     ),
@@ -298,7 +298,7 @@ PROMPTS = [
     ),
     (
         "Rock, paper, scissors",
-        "Challenge someone to a best-of-three match and report who won.",
+        "Dare someone to a best-of-three match and report who won.",
         "any",
     ),
     (

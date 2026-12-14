@@ -80,7 +80,7 @@ class Challenge(models.Model):
     prompt = models.TextField()
     kind = models.CharField(max_length=16, choices=Kind.choices)
     proof = models.CharField(max_length=16, choices=Proof.choices, default=Proof.ANY)
-    challenge_date = models.DateField(null=True, blank=True)
+    challenge_date = models.DateField("Dare date", null=True, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -92,6 +92,8 @@ class Challenge(models.Model):
 
     class Meta:
         db_table = "dailychallenge_challenge"
+        verbose_name = "Dare"
+        verbose_name_plural = "Dares"
         ordering = ["-challenge_date", "-created_at"]
         constraints = [
             models.UniqueConstraint(
@@ -109,7 +111,12 @@ class Challenge(models.Model):
 
 
 class Submission(models.Model):
-    challenge = models.ForeignKey(Challenge, on_delete=models.CASCADE, related_name="submissions")
+    challenge = models.ForeignKey(
+        Challenge,
+        on_delete=models.CASCADE,
+        related_name="submissions",
+        verbose_name="Dare",
+    )
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -130,7 +137,7 @@ class Submission(models.Model):
         ]
 
     def __str__(self):
-        return f"Proof {self.pk} on challenge {self.challenge_id}"
+        return f"Proof {self.pk} on dare {self.challenge_id}"
 
 
 class Reaction(models.Model):
@@ -188,7 +195,7 @@ class PointEvent(models.Model):
     class Reason(models.TextChoices):
         SUBMISSION = "submission", "Submission"
         REACTION = "reaction", "Reaction"
-        CHALLENGE = "challenge", "Challenge"
+        CHALLENGE = "challenge", "Dare"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -202,6 +209,7 @@ class PointEvent(models.Model):
         blank=True,
         on_delete=models.SET_NULL,
         related_name="point_events",
+        verbose_name="Dare",
     )
     submission = models.ForeignKey(
         Submission,

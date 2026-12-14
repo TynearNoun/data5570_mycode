@@ -40,7 +40,7 @@ export const fetchChallenges = createAsyncThunk<
     });
     return { groupId, challenges };
   } catch (error) {
-    return rejectWithValue(errorText(error, "Could not load challenges."));
+    return rejectWithValue(errorText(error, "Could not load dares."));
   }
 });
 
@@ -54,7 +54,7 @@ export const ensureDaily = createAsyncThunk<Challenge, number, { state: Authed; 
         body: { group: groupId },
       });
     } catch (error) {
-      return rejectWithValue(errorText(error, "Could not open today's challenge."));
+      return rejectWithValue(errorText(error, "Could not open today's dare."));
     }
   },
 );
@@ -71,7 +71,7 @@ export const createChallenge = createAsyncThunk<
       body: draft,
     });
   } catch (error) {
-    return rejectWithValue(errorText(error, "Could not save that challenge."));
+    return rejectWithValue(errorText(error, "Could not save that dare."));
   }
 });
 
@@ -91,7 +91,7 @@ const challengesSlice = createSlice({
       })
       .addCase(fetchChallenges.rejected, (state, action) => {
         state.status = "error";
-        state.error = action.payload ?? "Could not load challenges.";
+        state.error = action.payload ?? "Could not load dares.";
       })
       .addCase(ensureDaily.pending, (state) => {
         state.status = "loading";
@@ -106,7 +106,7 @@ const challengesSlice = createSlice({
       })
       .addCase(ensureDaily.rejected, (state, action) => {
         state.status = "error";
-        state.error = action.payload ?? "Could not open today's challenge.";
+        state.error = action.payload ?? "Could not open today's dare.";
       })
       .addCase(createChallenge.pending, (state) => {
         state.saving = true;
@@ -119,7 +119,7 @@ const challengesSlice = createSlice({
       })
       .addCase(createChallenge.rejected, (state, action) => {
         state.saving = false;
-        state.error = action.payload ?? "Could not save that challenge.";
+        state.error = action.payload ?? "Could not save that dare.";
       })
       .addCase(createSubmission.fulfilled, (state, action) => {
         const submission = action.payload;

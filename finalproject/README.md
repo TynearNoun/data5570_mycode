@@ -8,12 +8,12 @@ The problem it takes on is a quiet group chat with nothing to do. The people it 
 
 - Create an account and sign in with Supabase. The app keeps the Supabase session and sends its access token to Django.
 - Create a friend group or join one with an invite code. A member can leave. The owner can remove the group. The seeded circle is **Weeknight Crew**, code **WEEKNIGHT**.
-- Open today’s challenge. It comes from the Challenges List, the bank of 62 challenges in the admin. The same group and date always get the same one. A daily challenge that was saved with different wording is updated to that list entry.
+- Open today’s dare. It comes from the Dares List, the bank of 62 dares in the admin. The same group and date always get the same one. A daily dare that was saved with different wording is updated to that list entry.
 - Send proof. A photo is uploaded with the form. A video is a link. Words are required either way.
 - React to someone else’s proof. Your own proof cannot be cheered by you.
-- Write a custom challenge for the group.
+- Write a custom dare for the group.
 - Read the group chat and send a message.
-- Read the leaderboard. Proof is 10 points, a reaction on your proof is 2, and a custom challenge you write is 3. Streaks count consecutive daily challenges, on a Denver day.
+- Read the leaderboard. Proof is 10 points, a reaction on your proof is 2, and a custom dare you write is 3. Streaks count consecutive daily dares, on a Denver day.
 - Change the name and bio on the account screen.
 
 The screens follow the data. With no group, Today asks you to join one. After you send proof, the form is replaced by your card and the board updates.
@@ -133,11 +133,11 @@ Nouns, not verbs. The app sends `Authorization: Bearer <supabase access token>`.
 | POST | `/api/groups/` | 201 | Create a group. The creator is the owner. |
 | POST | `/api/groups/join/` | 200 | Join with `{ "invite_code": "WEEKNIGHT" }`. 404 if the code is unknown. |
 | GET | `/api/groups/{id}/` | 200 | One group. 403 if you are not a member. |
-| GET | `/api/challenges/?group={id}` | 200 | Daily and custom challenges for a group. |
-| POST | `/api/challenges/` | 201 | Create a custom challenge. |
+| GET | `/api/challenges/?group={id}` | 200 | Daily and custom dares for a group. |
+| POST | `/api/challenges/` | 201 | Create a custom dare. |
 | POST | `/api/challenges/daily/` | 200 or 201 | Return today’s dare, creating it the first time. |
-| GET | `/api/challenges/{id}/` | 200 | One challenge. |
-| GET | `/api/submissions/?challenge={id}` | 200 | Proof for a challenge. |
+| GET | `/api/challenges/{id}/` | 200 | One dare. |
+| GET | `/api/submissions/?challenge={id}` | 200 | Proof for a dare. |
 | POST | `/api/submissions/` | 201 | Send proof. 409 if you already did. 400 if a required photo or video is missing. |
 | PUT | `/api/submissions/{id}/` | 200 | Edit your own proof. 403 for someone else’s. |
 | POST | `/api/reactions/` | 201 | React. 200 if that reaction was already there. |
@@ -153,7 +153,7 @@ A missing token on a protected route is 401. A route you can see but do not belo
 The pieces the class asks for are already wired together.
 
 - **Redux.** `dailychallenge/state/store.ts` holds one store for every screen. Thunks load data with GET and send it with POST. `fetchGroups` is `GET /api/groups/`. `login` and `createGroup` are POST. A listener refetches the board after proof or a reaction, so the pages share one copy of the data.
-- **Django REST.** `djangobackend/dailychallenge/urls.py` is the API. Accounts, groups, challenges, proof, reactions, chat, and the board each have an endpoint.
+- **Django REST.** `djangobackend/dailychallenge/urls.py` is the API. Accounts, groups, dares, proof, reactions, chat, and the board each have an endpoint.
 - **Database.** SQLite is `djangobackend/db.sqlite3` on the EC2 instance. Set `DB_ENGINE` to Postgres when you move the same models to RDS.
 - **Live hosts.** The Django REST API is `http://13.56.184.13:8000/api/health/`. The Expo app is `https://dailychallenge--jsh3tlzc4n.expo.app`. The browser calls `/api` on that site, and the site forwards the call to the Django API. A phone calls the Django API directly. `npm run web` on your own computer still uses the local Django server.
 
@@ -205,7 +205,7 @@ The printed preview address is the Expo app. The tunnel address changes if `clou
 
 - `authSlice` — Supabase sign-in, sign-up, and sign-out, plus the profile update thunk. Sign-in and sign-up then load `GET /api/users/me/`.
 - `groupsSlice` — list, create, join, and the selected group.
-- `challengesSlice` — the list, today’s dare, and custom challenges.
+- `challengesSlice` — the list, today’s dare, and custom dares.
 - `submissionsSlice` — proof and reactions.
 - `messagesSlice` — the chat.
 - `leaderboardSlice` — the board.
@@ -222,8 +222,8 @@ SQLite file: `djangobackend/db.sqlite3`. Tables:
 - `dailychallenge_profile` — display name, bio, and the Supabase user id, one row per user.
 - `dailychallenge_friendgroup` — name, description, unique invite code.
 - `dailychallenge_membership` — user, group, role. One membership per pair.
-- `dailychallenge_challenge` — daily or custom, proof kind, date. One daily challenge per group per date.
-- `dailychallenge_submission` — one proof per user per challenge. Text, optional photo, optional video URL.
+- `dailychallenge_challenge` — daily or custom, proof kind, date. One daily dare per group per date.
+- `dailychallenge_submission` — one proof per user per dare. Text, optional photo, optional video URL.
 - `dailychallenge_reaction` — fire, cheer, or laugh. One of each kind per user per proof.
 - `dailychallenge_message` — group chat rows.
 - `dailychallenge_pointevent` — the points ledger. The board sums these rows.
